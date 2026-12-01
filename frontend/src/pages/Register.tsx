@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { registerUser } from "../services/authService";
+import { getApiErrorMessage } from "../services/api";
 
 function Register() {
   const [name, setName] = useState("");
@@ -18,7 +19,7 @@ function Register() {
       await registerUser({ name, email, password });
       navigate("/profile", { replace: true });
     } catch (registerError) {
-      setError(registerError instanceof Error ? registerError.message : "Could not create your account. Check that the Node service and MongoDB are running.");
+      setError(getApiErrorMessage(registerError, "Could not create your account. Check that the Node API is running."));
     } finally {
       setSubmitting(false);
     }

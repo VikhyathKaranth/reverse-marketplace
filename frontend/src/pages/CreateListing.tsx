@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { createListing } from "../services/listingService";
+import { getApiErrorMessage } from "../services/api";
 
 function CreateListing() {
   const [title, setTitle] = useState("");
@@ -30,7 +31,7 @@ function CreateListing() {
       });
       navigate("/my-listings", { state: { notice: "Your listing is live." } });
     } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : "Could not publish listing. Check that the Node service and MongoDB are running.");
+      setError(getApiErrorMessage(submitError, "Could not publish listing. Check that the Node API is running."));
     } finally {
       setSaving(false);
     }

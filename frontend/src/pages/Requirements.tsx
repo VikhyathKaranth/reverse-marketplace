@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { getAllRequirements, type Requirement } from "../services/requirementService";
+import { getApiErrorMessage } from "../services/api";
 
 function Requirements() {
   const [requirements, setRequirements] = useState<Requirement[]>([]);
@@ -10,7 +11,7 @@ function Requirements() {
   const notice = (location.state as { notice?: string } | null)?.notice;
 
   useEffect(() => {
-    getAllRequirements().then(setRequirements).catch(() => setError("Could not load requirements. Check that the Node service and MongoDB are running.")).finally(() => setLoading(false));
+    getAllRequirements().then(setRequirements).catch((requestError) => setError(getApiErrorMessage(requestError, "Could not load requirements. Check that the Node API is running."))).finally(() => setLoading(false));
   }, []);
 
   return (

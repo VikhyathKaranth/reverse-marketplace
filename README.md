@@ -4,9 +4,9 @@ React + TypeScript frontend with Node.js API functions and PostgreSQL persistenc
 
 ## Run locally
 
-1. Install Node.js 20 or later and PostgreSQL 15 or later.
-2. Create a PostgreSQL database named `skillswap`.
-3. Copy `backend/node-service/.env.example` to `backend/node-service/.env` and set `DATABASE_URL` to your PostgreSQL connection string plus a private `JWT_SECRET`.
+1. Install Node.js 20 or later.
+2. Create a Neon PostgreSQL database, then copy `backend/node-service/.env.example` to `backend/node-service/.env`.
+3. Replace the placeholder `DATABASE_URL` with the connection string from Neon and set a private `JWT_SECRET`. Keep this `.env` file local; it is ignored by Git.
 4. Install dependencies and start the frontend and API in separate terminals:
 
 ```bash

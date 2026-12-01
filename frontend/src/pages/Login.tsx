@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { loginUser } from "../services/authService";
+import { getApiErrorMessage } from "../services/api";
 
 function Login() {
   const [email, setEmail] = useState("");
@@ -17,7 +18,7 @@ function Login() {
       await loginUser({ email, password });
       navigate("/profile", { replace: true });
     } catch (loginError) {
-      setError(loginError instanceof Error ? loginError.message : "Could not sign in. Check that the Node service and MongoDB are running.");
+      setError(getApiErrorMessage(loginError, "Could not sign in. Check that the Node API is running."));
     } finally {
       setSubmitting(false);
     }

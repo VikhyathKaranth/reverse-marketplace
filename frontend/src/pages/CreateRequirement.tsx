@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { createRequirement } from "../services/requirementService";
+import { getApiErrorMessage } from "../services/api";
 
 function CreateRequirement() {
   const [title, setTitle] = useState("");
@@ -28,7 +29,7 @@ function CreateRequirement() {
       });
       navigate("/requirements", { state: { notice: "Your requirement has been posted." } });
     } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : "Could not post requirement. Check that the Node service and MongoDB are running.");
+      setError(getApiErrorMessage(submitError, "Could not post requirement. Check that the Node API is running."));
     } finally {
       setSaving(false);
     }

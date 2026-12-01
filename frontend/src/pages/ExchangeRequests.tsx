@@ -6,6 +6,7 @@ import {
   sendCounterOffer,
   type ExchangeProposal
 } from "../services/exchangeService";
+import { getApiErrorMessage } from "../services/api";
 
 function ExchangeRequests() {
   const [requests, setRequests] = useState<ExchangeProposal[]>([]);
@@ -20,8 +21,8 @@ function ExchangeRequests() {
     try {
       setRequests(await getIncomingRequests());
       setError("");
-    } catch {
-      setError("Could not load exchange requests. Check that the Node service and MongoDB are running.");
+    } catch (requestError) {
+      setError(getApiErrorMessage(requestError, "Could not load exchange requests. Check that the Node API is running."));
     } finally {
       setLoading(false);
     }

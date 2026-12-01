@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { getMyProfile, updateProfile, type UserProfile } from "../services/profileService";
+import { getApiErrorMessage } from "../services/api";
 
 function Profile() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
@@ -24,7 +25,7 @@ function Profile() {
   };
 
   useEffect(() => {
-    getMyProfile().then(applyProfile).catch(() => setError("Could not load your profile. Check that the Node service and MongoDB are running.")).finally(() => setLoading(false));
+    getMyProfile().then(applyProfile).catch((requestError) => setError(getApiErrorMessage(requestError, "Could not load your profile. Check that the Node API is running."))).finally(() => setLoading(false));
   }, []);
 
   const saveProfile = async (event: FormEvent<HTMLFormElement>) => {

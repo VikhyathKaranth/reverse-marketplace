@@ -8,6 +8,7 @@ import {
   type Listing,
   type ListingData
 } from "../services/listingService";
+import { getApiErrorMessage } from "../services/api";
 
 const useListings = () => {
   const [listings, setListings] = useState<Listing[]>([]);
@@ -19,8 +20,8 @@ const useListings = () => {
       setLoading(true);
       setError(null);
       setListings(await getAllListings());
-    } catch {
-      setError("Failed to fetch listings");
+    } catch (requestError) {
+      setError(getApiErrorMessage(requestError, "Failed to fetch listings. Check that the Node API is running."));
     } finally {
       setLoading(false);
     }

@@ -5,6 +5,7 @@ import ListingCard from "../components/ListingCard";
 import CategoryFilter from "../components/CategoryFilter";
 import SearchBar from "../components/SearchBar";
 import { getAllListings } from "../services/listingService";
+import { getApiErrorMessage } from "../services/api";
 
 import type { Listing } from "../services/listingService";
 
@@ -27,9 +28,8 @@ function Listings() {
 
         setListings(data);
 
-      } catch (error) {
-
-        setError("Unable to load listings. Check that the Node service and MongoDB are running.");
+      } catch (requestError) {
+        setError(getApiErrorMessage(requestError, "Unable to load listings. Check that the Node API is running."));
 
       } finally {
 

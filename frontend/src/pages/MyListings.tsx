@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { deleteListing, getMyListings, type Listing } from "../services/listingService";
+import { getApiErrorMessage } from "../services/api";
 
 function MyListings() {
   const [listings, setListings] = useState<Listing[]>([]);
@@ -12,8 +13,8 @@ function MyListings() {
     try {
       setListings(await getMyListings());
       setError("");
-    } catch {
-      setError("Could not load your listings. Check that the Node service and MongoDB are running.");
+    } catch (requestError) {
+      setError(getApiErrorMessage(requestError, "Could not load your listings. Check that the Node API is running."));
     } finally {
       setLoading(false);
     }
@@ -26,8 +27,8 @@ function MyListings() {
       await deleteListing(id);
       setListings((current) => current.filter((listing) => listing.id !== id));
       setNotice("Listing removed.");
-    } catch {
-      setError("Could not remove this listing.");
+    } catch (requestError) {
+      setError(getApiErrorMessage(requestError, "Could not remove this listing."));
     }
   };
 
