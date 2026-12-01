@@ -1,0 +1,4 @@
+backend/springboot-service
+**/target
+**/node_modules
+frontend/dist

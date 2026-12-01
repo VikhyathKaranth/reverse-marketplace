@@ -1,6 +1,10 @@
 import jwt from "jsonwebtoken";
 
-const jwtSecret = () => process.env.JWT_SECRET || "local-development-only-change-before-hosting";
+const jwtSecret = () => {
+    if (process.env.JWT_SECRET) return process.env.JWT_SECRET;
+    if (process.env.NODE_ENV === "production") throw new Error("JWT_SECRET is not configured");
+    return "local-development-only-change-before-hosting";
+};
 
 export const verifyAccessToken = (token) => {
     return jwt.verify(token, jwtSecret());

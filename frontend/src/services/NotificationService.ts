@@ -29,7 +29,7 @@ export const markAllNotificationsAsRead = async () => {
   return response.data;
 };
 
-export const deleteNotification = async (id: number) => {
+export const deleteNotification = async (id: string) => {
   const response = await nodeApi.delete<{ deleted: boolean }>(`/notifications/${id}`);
   return response.data;
 };

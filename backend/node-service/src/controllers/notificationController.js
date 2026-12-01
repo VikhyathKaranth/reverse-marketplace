@@ -3,6 +3,7 @@ import {
     createNotification,
     getNotificationsByUser,
     markNotificationAsRead,
+    markAllNotificationsAsRead,
     deleteNotification
 } from "../services/notificationService.js";
 
@@ -36,26 +37,27 @@ export const createNewNotification = async (req, res) => {
         });
     }
 
+    if (Number(userId) !== req.user.id) {
+        return res.status(403).json({ success: false, message: "Cannot create a notification for another user" });
+    }
+
     const notification = await createNotification({
-        userId,
+        userId: req.user.id,
         title,
         message,
         type,
         exchangeId
     });
 
-    // Send real-time notification if user is connected
-    const io = req.app.get("io");
-
-    io?.to(`user_${Number(userId)}`).emit(
-        "notification:new",
-        notification
-    );
-
     res.status(201).json({
         success: true,
         notification
     });
+};
+
+export const markAllAsRead = async (req, res) => {
+    const updated = await markAllNotificationsAsRead(req.user.id);
+    res.status(200).json({ success: true, updated });
 };
 
 // Mark notification as read

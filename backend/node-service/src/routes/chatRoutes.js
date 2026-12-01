@@ -2,6 +2,7 @@
 import express from "express";
 
 import {
+    getConversations,
     getChatMessages,
     sendChatMessage
 } from "../controllers/chatController.js";
@@ -9,6 +10,8 @@ import {
 import { authMiddleware } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
+
+router.get("/conversations", authMiddleware, getConversations);
 
 // Get messages for an exchange
 router.get("/:exchangeId/messages", authMiddleware, getChatMessages);

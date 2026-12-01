@@ -1,0 +1,22 @@
+{
+  "framework": "vite",
+  "installCommand": "npm install",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/login", "destination": "/index.html" },
+    { "source": "/register", "destination": "/index.html" },
+    { "source": "/dashboard", "destination": "/index.html" },
+    { "source": "/listings", "destination": "/index.html" },
+    { "source": "/listings/:id", "destination": "/index.html" },
+    { "source": "/create-listing", "destination": "/index.html" },
+    { "source": "/my-listings", "destination": "/index.html" },
+    { "source": "/requirements", "destination": "/index.html" },
+    { "source": "/create-requirement", "destination": "/index.html" },
+    { "source": "/matches", "destination": "/index.html" },
+    { "source": "/exchange-requests", "destination": "/index.html" },
+    { "source": "/chat", "destination": "/index.html" },
+    { "source": "/notifications", "destination": "/index.html" },
+    { "source": "/profile", "destination": "/index.html" }
+  ]
+}

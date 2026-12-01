@@ -1,131 +1,49 @@
 import express from "express";
-import http from "http";
 import cors from "cors";
 import dotenv from "dotenv";
-import { Server } from "socket.io";
-import { connectDatabase } from "./config/database.js";
-
-import notificationRoutes from "./routes/notificationRoutes.js";
+import { ensureDatabase } from "./config/database.js";
+import authRoutes from "./routes/authRoutes.js";
 import chatRoutes from "./routes/chatRoutes.js";
 import marketplaceRoutes from "./routes/marketplaceRoutes.js";
-import authRoutes from "./routes/authRoutes.js";
-
-import { verifyAccessToken } from "./middleware/authMiddleware.js";
+import notificationRoutes from "./routes/notificationRoutes.js";
 
 dotenv.config();
 
 const app = express();
-const server = http.createServer(app);
-
-// Middleware
 app.use(cors({
-    origin: "http://localhost:5173",
+    origin: process.env.FRONTEND_ORIGIN || "http://localhost:5173",
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization", "x-user-id"]
 }));
+app.use(express.json({ limit: "1mb" }));
 
-app.use(express.json());
-
-// Socket.IO setup
-const io = new Server(server, {
-    cors: {
-        origin: "http://localhost:5173",
-        methods: ["GET", "POST"]
-    }
-});
-
-// Make Socket.IO available inside controllers
-app.set("io", io);
-
-// Socket authentication
-io.use((socket, next) => {
+app.use("/api", async (_req, _res, next) => {
     try {
-        const token = socket.handshake.auth?.token;
-
-        if (token) {
-            const decoded = verifyAccessToken(token);
-            const userId = Number(decoded.id ?? decoded.sub);
-
-            if (!Number.isSafeInteger(userId) || userId <= 0) {
-                return next(new Error("Invalid user identity"));
-            }
-
-            socket.user = { id: userId };
-            return next();
-        }
-
-        // Development-only authentication
-        if (process.env.NODE_ENV !== "production") {
-            const userId = Number(socket.handshake.auth?.userId);
-
-            if (Number.isSafeInteger(userId) && userId > 0) {
-                socket.user = { id: userId };
-                return next();
-            }
-        }
-
-        next(new Error("Authentication required"));
+        await ensureDatabase();
+        next();
     } catch (error) {
-        next(new Error("Invalid or expired token"));
+        next(error);
     }
 });
 
-// Socket connections
-io.on("connection", (socket) => {
-    console.log(`User ${socket.user.id} connected`);
-
-    // Join personal notification room
-    socket.join(`user_${socket.user.id}`);
-
-    // Join a particular exchange chat room
-    socket.on("chat:join", (exchangeId) => {
-        const id = Number(exchangeId);
-
-        if (!Number.isSafeInteger(id) || id <= 0) {
-            return;
-        }
-
-        socket.join(`exchange_${id}`);
-    });
-
-    socket.on("disconnect", () => {
-        console.log(`User ${socket.user.id} disconnected`);
-    });
-});
-
-// API routes
+app.get("/api/health", (_req, res) => res.json({ status: "ok", service: "reverse-marketplace-api" }));
+app.use("/api/auth", authRoutes);
+app.use("/api/marketplace", marketplaceRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/chats", chatRoutes);
-app.use("/api/marketplace", marketplaceRoutes);
-app.use("/api/auth", authRoutes);
 
-// Health check
-app.get("/", (req, res) => {
-    res.status(200).json({
-        success: true,
-        message: "SkillSwap Node.js service is running"
-    });
-});
-
-// Handle unknown routes
 app.use((req, res) => {
-    res.status(404).json({
-        success: false,
-        message: "API endpoint not found"
-    });
+    res.status(404).json({ message: "API endpoint not found" });
 });
 
-// Start only after MongoDB is ready so API requests never use an uninitialized database.
-const PORT = process.env.PORT || 5001;
+app.use((error, _req, res, _next) => {
+    console.error("API request failed:", error.message);
+    res.status(500).json({ message: "The API request failed. Check database and server configuration." });
+});
 
-connectDatabase()
-    .then(() => {
-        server.listen(PORT, () => {
-            console.log(`SkillSwap Node service running on port ${PORT}`);
-        });
-    })
-    .catch((error) => {
-        console.error("Could not connect to MongoDB:", error.message);
-        process.exit(1);
-    });
+if (process.env.VERCEL !== "1") {
+    const port = Number(process.env.PORT || 5001);
+    app.listen(port, () => console.log(`Reverse Marketplace API listening on port ${port}`));
+}
 
+export default app;
