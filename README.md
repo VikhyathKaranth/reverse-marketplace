@@ -7,15 +7,14 @@ React + TypeScript frontend with Node.js API functions and PostgreSQL persistenc
 1. Install Node.js 20 or later.
 2. Create a Neon PostgreSQL database, then copy `backend/node-service/.env.example` to `backend/node-service/.env`.
 3. Replace the placeholder `DATABASE_URL` with the connection string from Neon and set a private `JWT_SECRET`. Keep this `.env` file local; it is ignored by Git.
-4. Install dependencies and start the frontend and API in separate terminals:
+4. Install dependencies and start the frontend and API together:
 
 ```bash
 npm install
 npm run dev
-npm run backend:node
 ```
 
-Open `http://localhost:5173`. The Node API listens on `http://localhost:5001`; it creates the required tables on its first API request.
+Open `http://localhost:5173`. The combined command starts the Node API on `http://localhost:5001` too. It creates the required tables on its first API request. `npm run dev:web` and `npm run dev:api` are available when you need to run or troubleshoot one service separately.
 
 ## Deploy to Vercel
 

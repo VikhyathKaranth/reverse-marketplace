@@ -4,7 +4,9 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --config frontend/vite.config.ts",
+    "dev": "concurrently -k -n web,api \"vite --config frontend/vite.config.ts\" \"npm --prefix backend/node-service run dev\"",
+    "dev:web": "vite --config frontend/vite.config.ts",
+    "dev:api": "npm --prefix backend/node-service run dev",
     "build": "tsc -p frontend/tsconfig.json --noEmit && vite build --config frontend/vite.config.ts",
     "typecheck": "tsc -p frontend/tsconfig.json --noEmit",
     "backend:node": "npm --prefix backend/node-service run dev",
@@ -26,6 +28,7 @@
     "@types/react": "^19.1.10",
     "@types/react-dom": "^19.1.7",
     "@vitejs/plugin-react": "^5.0.2",
+    "concurrently": "^9.2.1",
     "typescript": "^5.9.2",
     "vite": "^7.1.3"
   },
