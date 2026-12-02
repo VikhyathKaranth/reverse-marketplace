@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { createListing } from "../services/listingService";
 import { getApiErrorMessage } from "../services/api";
 
@@ -13,12 +13,14 @@ function CreateListing() {
   const [location, setLocation] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [requiresLogin, setRequiresLogin] = useState(false);
   const navigate = useNavigate();
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSaving(true);
     setError("");
+    setRequiresLogin(false);
     try {
       await createListing({
         title,
@@ -31,7 +33,10 @@ function CreateListing() {
       });
       navigate("/my-listings", { state: { notice: "Your listing is live." } });
     } catch (submitError) {
-      setError(getApiErrorMessage(submitError, "Could not publish listing. Check that the Node API is running."));
+      const message = getApiErrorMessage(submitError, "Could not publish listing. Check that the Node API is running.");
+      const needsLogin = message.toLowerCase().includes("authentication required");
+      setRequiresLogin(needsLogin);
+      setError(needsLogin ? "Sign in or create an account before publishing a listing." : message);
     } finally {
       setSaving(false);
     }
@@ -84,7 +89,7 @@ function CreateListing() {
           Location
           <input placeholder="Remote or your city" value={location} onChange={(event) => setLocation(event.target.value)} required />
         </label>
-        {error && <p className="error-message" role="alert">{error}</p>}
+        {error && <p className="error-message" role="alert">{error}{requiresLogin && <> <Link to="/login">Sign in</Link> or <Link to="/register">register</Link>.</>}</p>}
         <button type="submit" disabled={saving}>{saving ? "Publishing…" : "Publish listing"}</button>
       </form>
     </section>

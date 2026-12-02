@@ -5,14 +5,18 @@ let databasePool;
 
 function getPool() {
     if (!databasePool) {
-        const connectionString = process.env.DATABASE_URL || process.env.POSTGRES_URL;
-        if (!connectionString) throw new Error("Set DATABASE_URL to a PostgreSQL connection string.");
+        const configuredUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+        if (!configuredUrl) throw new Error("Set DATABASE_URL to a PostgreSQL connection string.");
+        const connectionUrl = new URL(configuredUrl);
+        const sslMode = connectionUrl.searchParams.get("sslmode");
+        if (["prefer", "require", "verify-ca"].includes(sslMode)) {
+            connectionUrl.searchParams.set("sslmode", "verify-full");
+        }
         databasePool = new Pool({
-            connectionString,
+            connectionString: connectionUrl.toString(),
             max: 1,
             idleTimeoutMillis: 10000,
-            connectionTimeoutMillis: 10000,
-            ssl: process.env.NODE_ENV === "production" ? { rejectUnauthorized: false } : undefined
+            connectionTimeoutMillis: 10000
         });
     }
     return databasePool;
